@@ -203,5 +203,6 @@ async def test_update_token_wrong_room_404(client: httpx.AsyncClient) -> None:
     placed = await client.post(f"/rooms/{room_a}/tokens", json={"character_id": char_a})
     token_id = placed.json()["id"]
 
-    resp = await client.patch(f"/rooms/{room_b}/tokens/{token_id}", json={"x": 2})
+    url = f"/rooms/{room_b}/tokens/{token_id}"
+    resp = await client.patch(url, json={"x": 2})
     assert resp.status_code == 404

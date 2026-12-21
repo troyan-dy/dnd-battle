@@ -222,3 +222,6 @@ __marimo__/
 
 # Local log written by the Stop/SubagentStop hooks in .claude/settings.json.
 .loop/
+
+# macOS Finder metadata
+.DS_Store

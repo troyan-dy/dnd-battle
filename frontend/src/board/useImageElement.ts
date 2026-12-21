@@ -15,29 +15,27 @@ export interface ImageElementState {
 }
 
 export function useImageElement(url: string | null): ImageElementState {
-  const [state, setState] = useState<ImageElementState>({
-    image: null,
-    status: url ? 'loading' : 'error',
+  const [loaded, setLoaded] = useState<{ url: string | null; state: ImageElementState }>({
+    url,
+    state: { image: null, status: url ? 'loading' : 'error' },
   });
 
   useEffect(() => {
     if (!url) {
-      setState({ image: null, status: 'error' });
       return;
     }
 
     let cancelled = false;
-    setState({ image: null, status: 'loading' });
 
     const img = new Image();
     img.onload = () => {
       if (!cancelled) {
-        setState({ image: img, status: 'loaded' });
+        setLoaded({ url, state: { image: img, status: 'loaded' } });
       }
     };
     img.onerror = () => {
       if (!cancelled) {
-        setState({ image: null, status: 'error' });
+        setLoaded({ url, state: { image: null, status: 'error' } });
       }
     };
     img.src = url;
@@ -49,5 +47,11 @@ export function useImageElement(url: string | null): ImageElementState {
     };
   }, [url]);
 
-  return state;
+  if (!url) {
+    return { image: null, status: 'error' };
+  }
+  if (loaded.url !== url) {
+    return { image: null, status: 'loading' };
+  }
+  return loaded.state;
 }
