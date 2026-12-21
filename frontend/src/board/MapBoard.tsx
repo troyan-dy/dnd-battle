@@ -159,7 +159,9 @@ export default function MapBoard({
   // Always-fresh board ref so the once-registered onAction handler can resolve a
   // damaged/healed token's character without capturing a stale `board` closure.
   const boardRef = useRef(board);
-  boardRef.current = board;
+  useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
 
   const updateGrid = (patch: Partial<GridConfig>) => setGrid((g) => ({ ...g, ...patch }));
 
@@ -414,11 +416,20 @@ export default function MapBoard({
   const controllableTokenIds = tokens.filter((t) => canDrag(t.token)).map((t) => t.token.id);
 
   // Frame the map to fit once it (and the container) are known.
-  useEffect(() => {
-    if (image && size.width > 0 && size.height > 0) {
-      setViewport(fitViewport(image.width, image.height, size.width, size.height));
-    }
-  }, [image, size.width, size.height]);
+  const [fitted, setFitted] = useState<{
+    image: HTMLImageElement | null;
+    width: number;
+    height: number;
+  }>({ image: null, width: 0, height: 0 });
+  if (
+    image &&
+    size.width > 0 &&
+    size.height > 0 &&
+    (fitted.image !== image || fitted.width !== size.width || fitted.height !== size.height)
+  ) {
+    setFitted({ image, width: size.width, height: size.height });
+    setViewport(fitViewport(image.width, image.height, size.width, size.height));
+  }
 
   const handleWheel = (e: Konva.KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault();

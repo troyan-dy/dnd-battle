@@ -32,16 +32,19 @@ export default function CharacterPanel({
   roomId: string;
   characterId: string;
 }) {
-  const [state, setState] = useState<State>({ status: 'loading' });
+  const requestKey = `${roomId}:${characterId}`;
+  const [result, setResult] = useState<{ key: string; state: State }>({
+    key: requestKey,
+    state: { status: 'loading' },
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setState({ status: 'loading' });
 
     getCharacter(roomId, characterId)
       .then((character) => {
         if (!cancelled) {
-          setState({ status: 'loaded', character });
+          setResult({ key: requestKey, state: { status: 'loaded', character } });
         }
       })
       .catch((err: unknown) => {
@@ -49,13 +52,15 @@ export default function CharacterPanel({
           return;
         }
         const message = err instanceof ApiError ? err.message : 'Could not load your character.';
-        setState({ status: 'error', message });
+        setResult({ key: requestKey, state: { status: 'error', message } });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [roomId, characterId]);
+  }, [roomId, characterId, requestKey]);
+
+  const state: State = result.key === requestKey ? result.state : { status: 'loading' };
 
   if (state.status === 'loading') {
     return (

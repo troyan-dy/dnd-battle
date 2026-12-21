@@ -18,16 +18,18 @@ type State =
   | { status: 'error'; message: string };
 
 export default function JoinScreen({ token }: { token: string }) {
-  const [state, setState] = useState<State>({ status: 'loading' });
+  const [result, setResult] = useState<{ token: string; state: State }>({
+    token,
+    state: { status: 'loading' },
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setState({ status: 'loading' });
 
     resolveInvite(token)
       .then((data) => {
         if (!cancelled) {
-          setState({ status: 'resolved', data });
+          setResult({ token, state: { status: 'resolved', data } });
         }
       })
       .catch((err: unknown) => {
@@ -35,11 +37,11 @@ export default function JoinScreen({ token }: { token: string }) {
           return;
         }
         if (err instanceof ApiError && err.status === 404) {
-          setState({ status: 'invalid' });
+          setResult({ token, state: { status: 'invalid' } });
         } else {
           const message =
             err instanceof ApiError ? err.message : 'Could not resolve this invite link.';
-          setState({ status: 'error', message });
+          setResult({ token, state: { status: 'error', message } });
         }
       });
 
@@ -47,6 +49,8 @@ export default function JoinScreen({ token }: { token: string }) {
       cancelled = true;
     };
   }, [token]);
+
+  const state: State = result.token === token ? result.state : { status: 'loading' };
 
   if (state.status === 'loading') {
     return (
